@@ -9,7 +9,8 @@ export async function POST(req) {
     const today = new Date().toISOString().split('T')[0];
 
     if (action === 'generate') {
-      const res = await fetch(`https://api-sports.io{today}`, {
+      const url = 'https://api-sports.io' + today;
+      const res = await fetch(url, {
         headers: { 'x-apisports-key': apiKey },
         cache: 'no-store'
       });
@@ -37,7 +38,7 @@ export async function POST(req) {
 
       await supabase.from('tickets').delete().eq('play_date', today);
 
-      const sizes =;
+      const sizes = new Array(10, 12, 15, 18, 20);
       for (let i = 0; i < 5; i++) {
         const count = Math.min(sizes[i], picksPool.length);
         const shuffled = [...picksPool].sort(() => 0.5 - Math.random()).slice(0, count);
@@ -73,7 +74,8 @@ export async function POST(req) {
             if (m.status === 'LOST') allWon = false;
             continue;
           }
-          const res = await fetch(`https://api-sports.io{m.fixture_id}`, {
+          const fixUrl = 'https://api-sports.io' + m.fixture_id;
+          const res = await fetch(fixUrl, {
             headers: { 'x-apisports-key': apiKey },
             cache: 'no-store'
           });
